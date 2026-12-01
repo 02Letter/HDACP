@@ -63,6 +63,27 @@
     "sourceUrl": "https://openalex.org/W7203473359"
   },
   {
+    "id": "https://openalex.org/W7241621047",
+    "title": "Collaborative Optimization of Data Center Computing and Electricity Based on Improved Genetic Algorithm",
+    "date": "2026-08-01",
+    "year": "2026",
+    "venue": "International Conference on Applied Electrical Engineering and Technology (AEET)",
+    "link": "https://doi.org/10.1109/aeet70865.2026.11795721",
+    "doi": "https://doi.org/10.1109/aeet70865.2026.11795721",
+    "authors": [
+      "Yong Luo",
+      "Xiaojun Bai",
+      "Yang Si",
+      "Yang Si"
+    ],
+    "members": [
+      "白小军"
+    ],
+    "studentCoauthors": [],
+    "source": "OpenAlex",
+    "sourceUrl": "https://openalex.org/W7241621047"
+  },
+  {
     "id": "https://openalex.org/W7169886154",
     "title": "Residual Embedding for Sparse Subspace Clustering",
     "date": "2026-07-21",

@@ -2033,5 +2033,14 @@
     "link": "https://doi.org/10.1007/978-981-92-7192-4_39",
     "verification": "Crossref publisher deposit",
     "checkedOn": "2026-11-09"
+  },
+  "https://openalex.org/W7241621047": {
+    "title": "Collaborative Optimization of Data Center Computing and Electricity Based on Improved Genetic Algorithm",
+    "venue": "2026 2nd International Conference on Applied Electrical Engineering and Technology (AEET)",
+    "label": "AEET",
+    "doi": "10.1109/aeet70865.2026.11795721",
+    "link": "https://doi.org/10.1109/aeet70865.2026.11795721",
+    "verification": "Crossref publisher deposit",
+    "checkedOn": "2026-12-01"
   }
 }
