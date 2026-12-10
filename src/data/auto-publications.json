@@ -309,6 +309,30 @@
     "sourceUrl": "https://openalex.org/W7196929861"
   },
   {
+    "id": "https://openalex.org/W7140117226",
+    "title": "LightRA: Lightweight Residual Attention for Adaptation of Vision-Language Models",
+    "date": "2026-01-01",
+    "year": "2026",
+    "venue": "IEEE Transactions on Multimedia",
+    "link": "https://doi.org/10.1109/tmm.2026.3676654",
+    "doi": "https://doi.org/10.1109/tmm.2026.3676654",
+    "authors": [
+      "Jiulong Jiao",
+      "Yi Zhou",
+      "Li Wu",
+      "Zhipeng Song",
+      "Xiangyu Kong",
+      "Yuan Cao",
+      "Heng Qi"
+    ],
+    "members": [
+      "吴利"
+    ],
+    "studentCoauthors": [],
+    "source": "OpenAlex",
+    "sourceUrl": "https://openalex.org/W7140117226"
+  },
+  {
     "id": "https://openalex.org/W7160024246",
     "title": "Spatiotemporal Dual-Graph Interaction Network for Wind-Speed Forecasting",
     "date": "2025-12-12",
