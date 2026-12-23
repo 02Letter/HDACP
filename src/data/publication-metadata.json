@@ -2051,5 +2051,41 @@
     "link": "https://doi.org/10.1109/tmm.2026.3676654",
     "verification": "Crossref publisher deposit",
     "checkedOn": "2026-12-10"
+  },
+  "https://openalex.org/W7252720133": {
+    "title": "FastController: A Control Policy Based on Validated Profiles for Python Accelerator Process Configuration",
+    "venue": "Network and Parallel Computing",
+    "label": "Network and Parallel Computing",
+    "doi": "10.1007/978-3-032-46905-2_41",
+    "link": "https://doi.org/10.1007/978-3-032-46905-2_41",
+    "verification": "Crossref publisher deposit",
+    "checkedOn": "2026-12-23"
+  },
+  "https://openalex.org/W7223698403": {
+    "title": "Transfer representation learning for heterogeneous hypernetwork based on collective degree",
+    "venue": "Expert Systems with Applications",
+    "label": "ESWA",
+    "doi": "10.1016/j.eswa.2026.134875",
+    "link": "https://doi.org/10.1016/j.eswa.2026.134875",
+    "verification": "Crossref publisher deposit",
+    "checkedOn": "2026-12-23"
+  },
+  "https://openalex.org/W7212036348": {
+    "title": "Ligra-DAT: Graph-Level Edge-Density-Based Threshold Selection for Ligra",
+    "venue": "Tsinghua Science and Technology",
+    "label": "Tsinghua Science and Technology",
+    "doi": "10.26599/tst.2026.9010089",
+    "link": "https://doi.org/10.26599/tst.2026.9010089",
+    "verification": "Crossref publisher deposit",
+    "checkedOn": "2026-12-23"
+  },
+  "https://openalex.org/W7161387708": {
+    "title": "Heterogeneous hypernetwork representation learning with feature awareness",
+    "venue": "Discover Computing",
+    "label": "Discover Computing",
+    "doi": "10.1007/s10791-026-10118-9",
+    "link": "https://doi.org/10.1007/s10791-026-10118-9",
+    "verification": "Crossref publisher deposit",
+    "checkedOn": "2026-12-23"
   }
 }

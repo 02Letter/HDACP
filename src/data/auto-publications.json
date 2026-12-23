@@ -1,5 +1,27 @@
 [
   {
+    "id": "https://openalex.org/W7252720133",
+    "title": "FastController: A Control Policy Based on Validated Profiles for Python Accelerator Process Configuration",
+    "date": "2026-12-18",
+    "year": "2026",
+    "venue": "Lecture notes in computer science",
+    "link": "https://doi.org/10.1007/978-3-032-46905-2_41",
+    "doi": "https://doi.org/10.1007/978-3-032-46905-2_41",
+    "authors": [
+      "Dengpan Shao",
+      "Taikang Yuan",
+      "Yangzi Liu",
+      "Zhengpei Hu",
+      "Jianqiang Huang"
+    ],
+    "members": [
+      "黄建强"
+    ],
+    "studentCoauthors": [],
+    "source": "OpenAlex",
+    "sourceUrl": "https://openalex.org/W7252720133"
+  },
+  {
     "id": "https://openalex.org/W7225456400",
     "title": "FTSD-SegNet: A Frequency-Token-Spatial Domain Segmentation Network for Remote Sensing Images",
     "date": "2026-11-08",
@@ -18,6 +40,29 @@
     "studentCoauthors": [],
     "source": "OpenAlex",
     "sourceUrl": "https://openalex.org/W7225456400"
+  },
+  {
+    "id": "https://openalex.org/W7223698403",
+    "title": "Transfer representation learning for heterogeneous hypernetwork based on collective degree",
+    "date": "2026-10-26",
+    "year": "2026",
+    "venue": "Expert Systems with Applications",
+    "link": "https://doi.org/10.1016/j.eswa.2026.134875",
+    "doi": "https://doi.org/10.1016/j.eswa.2026.134875",
+    "authors": [
+      "Wei Wang",
+      "Yu Zhu",
+      "Xiaoying Wang",
+      "Jianqiang Huang",
+      "Tengfei Cao",
+      "Yijian Chen"
+    ],
+    "members": [
+      "王晓英"
+    ],
+    "studentCoauthors": [],
+    "source": "OpenAlex",
+    "sourceUrl": "https://openalex.org/W7223698403"
   },
   {
     "id": "https://openalex.org/W7212371370",
@@ -42,6 +87,28 @@
     "studentCoauthors": [],
     "source": "OpenAlex",
     "sourceUrl": "https://openalex.org/W7212371370"
+  },
+  {
+    "id": "https://openalex.org/W7212036348",
+    "title": "Ligra-DAT: Graph-Level Edge-Density-Based Threshold Selection for Ligra",
+    "date": "2026-09-09",
+    "year": "2026",
+    "venue": "Tsinghua Science & Technology",
+    "link": "https://doi.org/10.26599/tst.2026.9010089",
+    "doi": "https://doi.org/10.26599/tst.2026.9010089",
+    "authors": [
+      "Zhaoqin Ban",
+      "Xinxin Yang",
+      "Dapeng Fu",
+      "Tengfei Cao",
+      "Jianqiang Huang"
+    ],
+    "members": [
+      "黄建强"
+    ],
+    "studentCoauthors": [],
+    "source": "OpenAlex",
+    "sourceUrl": "https://openalex.org/W7212036348"
   },
   {
     "id": "https://openalex.org/W7203473359",
@@ -216,6 +283,28 @@
     "sourceUrl": "https://openalex.org/W4415916008"
   },
   {
+    "id": "https://openalex.org/W7161387708",
+    "title": "Heterogeneous hypernetwork representation learning with feature awareness",
+    "date": "2026-05-16",
+    "year": "2026",
+    "venue": "Discover Computing",
+    "link": "https://doi.org/10.1007/s10791-026-10118-9",
+    "doi": "https://doi.org/10.1007/s10791-026-10118-9",
+    "authors": [
+      "Qingqing Xia",
+      "Xiaoying Wang",
+      "Yu Zhu",
+      "Jianqiang Huang",
+      "Tengfei Cao"
+    ],
+    "members": [
+      "王晓英"
+    ],
+    "studentCoauthors": [],
+    "source": "OpenAlex",
+    "sourceUrl": "https://openalex.org/W7161387708"
+  },
+  {
     "id": "https://openalex.org/W7155063071",
     "title": "HEMD-SegNet: A Hierarchical Encoder-Mixer-Decoder Segmentation Network for Extracting Lakes from Remote Sensing Images",
     "date": "2026-04-21",
@@ -254,6 +343,7 @@
     "members": [
       "吴利",
       "张国晶",
+      "王晓英",
       "黄建强"
     ],
     "studentCoauthors": [],
@@ -409,7 +499,8 @@
       "Wu Li"
     ],
     "members": [
-      "张国晶"
+      "张国晶",
+      "王晓英"
     ],
     "studentCoauthors": [],
     "source": "OpenAlex",
