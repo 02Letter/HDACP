@@ -1,12 +1,13 @@
 """Sync public scholarly metadata; college news is opt-in. Never rewrite manual content.
 
-Python 3.11+, standard library only. HTTPS_PROXY is supported for local use.
+Python 3.11+, standard library only. Requests always bypass environment/system proxies.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from html import unescape
 from html.parser import HTMLParser
+from http.client import IncompleteRead
 import json
 from itertools import zip_longest
 import os
@@ -17,8 +18,9 @@ import time
 import unicodedata
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urljoin, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
+from http_requests import direct_open
 from news_ocr import NewsOCR, NewsImageLimit, image_url_allowed, qualified_lines
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,40 +59,86 @@ def safe_url(url, hosts=None):
         hosts is None or parsed.hostname in hosts)
 
 
+class SourceFetchError(RuntimeError):
+    """Only safe diagnostics: never keep request URLs, API keys or response bodies."""
+    def __init__(self, reason, host, attempts, status=None, content_type=None):
+        self.details = {'reason': reason, 'host': host, 'attempts': attempts}
+        if status is not None:
+            self.details['httpStatus'] = status
+        if content_type is not None:
+            self.details['contentType'] = content_type
+        super().__init__(f'{reason} from {host} after {attempts} attempt(s)')
+
+
+class InvalidAPIResponse(ValueError):
+    pass
+
+
 def fetch(url, as_json=False):
-    for attempt in range(3):
+    host = urlparse(url).hostname
+    for attempt in range(4):
+        status, content_type = None, None
+        delay = 2 ** attempt
         try:
             req = Request(url, headers={'User-Agent': USER_AGENT, 'Accept': 'application/json' if as_json else 'text/html'})
-            with urlopen(req, timeout=25) as response:
+            with direct_open(req, timeout=25) as response:
+                status = response.status
+                mime = response.headers.get_content_type()
+                content_type = mime if mime in ('application/json', 'text/html', 'text/plain') else 'other'
                 raw = response.read(8_000_001)
                 if len(raw) > 8_000_000:
-                    raise ValueError('Response too large')
+                    raise SourceFetchError('response-too-large', host, attempt + 1, status, content_type)
                 charset = response.headers.get_content_charset() or 'utf-8'
             text = raw.decode(charset)
             if as_json:
                 value = json.loads(text)  # HTTP 200 bot challenges must not be accepted.
-                if not isinstance(value, dict) or not isinstance(value.get('results'), list):
-                    raise ValueError('Unexpected API response')
+                if (not isinstance(value, dict) or not isinstance(value.get('results'), list)
+                        or not isinstance(value.get('meta', {}), dict)
+                        or value.get('meta', {}).get('timed_out')):
+                    raise InvalidAPIResponse('unexpected-api-response')
                 return value
             return text
         except HTTPError as exc:
-            if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
-                raise RuntimeError(f'HTTP {exc.code} from {urlparse(url).hostname}') from None
-        except (URLError, TimeoutError):
-            if attempt == 2:
-                raise RuntimeError(f'Network error from {urlparse(url).hostname}') from None
-        time.sleep(2 ** attempt)
+            status = exc.code
+            retry_after = (exc.headers.get('Retry-After') or '').strip() if exc.headers else ''
+            exc.close()
+            if status not in (429, 500, 502, 503, 504) or attempt == 3:
+                raise SourceFetchError('http-error', host, attempt + 1, status) from None
+            if retry_after.isdigit():
+                # A long rate limit needs a later run, not a stream of early retries.
+                if int(retry_after) > 60:
+                    raise SourceFetchError('rate-limit-retry-later', host, attempt + 1, status) from None
+                delay = max(delay, int(retry_after))
+        except (URLError, TimeoutError, ConnectionError, IncompleteRead):
+            if attempt == 3:
+                raise SourceFetchError('network-error', host, attempt + 1, status, content_type) from None
+        except (json.JSONDecodeError, UnicodeError, InvalidAPIResponse) as exc:
+            if attempt == 3:
+                reason = 'invalid-api-response' if isinstance(exc, InvalidAPIResponse) else 'invalid-json-or-encoding'
+                raise SourceFetchError(reason, host, attempt + 1, status, content_type) from None
+        time.sleep(delay)
 
 
 def fetch_works(filters, getter=fetch):
     cursor, seen = '*', set()
     works = []
-    for _ in range(30):
-        params = {'filter': filters, 'per_page': 100, 'cursor': cursor, 'sort': 'publication_date:desc'}
-        if os.getenv('OPENALEX_API_KEY'):
-            params['api_key'] = os.environ['OPENALEX_API_KEY']
+    api_key = os.getenv('OPENALEX_API_KEY', '').strip()
+    for page in range(1, 31):
+        params = {'filter': filters, 'per_page': 100, 'sort': 'publication_date:desc'}
+        if api_key:
+            params.update(api_key=api_key, cursor=cursor)
+        else:
+            # OpenAlex requires a key for cursor paging beyond the first page.
+            # Basic numbered pagination remains available without authentication.
+            params['page'] = page
         response = getter('https://api.openalex.org/works?' + urlencode(params), as_json=True)
         works.extend(response['results'])
+        if not api_key:
+            count = response.get('meta', {}).get('count')
+            if ((isinstance(count, int) and len(works) >= count)
+                    or len(response['results']) < 100):
+                return works
+            continue
         cursor = response.get('meta', {}).get('next_cursor')
         if not cursor or not response['results']:
             return works
@@ -308,7 +356,8 @@ def main():
     roster = read_json(DATA / 'team.json')
     today = date.today()
     report = {'date': today.isoformat(), 'rosterNames': [p['name'] for p in [*roster['teachers'], *roster['students']]],
-              'teacherSources': config['teachers'], 'errors': [], 'candidates': [], 'counts': {}}
+              'teacherSources': config['teachers'], 'errors': [], 'candidates': [], 'counts': {},
+              'apiKeyConfigured': bool(os.getenv('OPENALEX_API_KEY', '').strip())}
     ocr = None
     if args.news_ocr:
         try:
@@ -327,7 +376,10 @@ def main():
             works.update({w['id']: w for w in results})
         except Exception as exc:
             # Never include API keys or full request URLs in diagnostic output.
-            report['errors'].append({'source': 'OpenAlex', 'error': type(exc).__name__})
+            error = {'source': 'OpenAlex', 'error': type(exc).__name__}
+            if isinstance(exc, SourceFetchError):
+                error.update(exc.details)
+            report['errors'].append(error)
     for work in works.values():
         if work.get('is_retracted'):
             retracted.add(work['id'])

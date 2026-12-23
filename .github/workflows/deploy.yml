@@ -94,8 +94,41 @@ jobs:
           folder: dist
           branch: gh-pages
 
-      - name: Report source errors
+      - name: Summarize paper sync
+        if: always() && github.event_name != 'push'
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path('sync-report.json')
+          lines = ['## Paper source synchronization', '']
+          if path.exists():
+              report = json.loads(path.read_text(encoding='utf-8'))
+              counts = report.get('counts', {})
+              lines += [
+                  f"- Source works retrieved: {counts.get('apiWorks', 0)}",
+                  f"- Papers passing lab affiliation checks: {counts.get('verifiedPapers', 0)}",
+                  f"- Retained automatic papers: {counts.get('autoPapers', 0)}",
+                  f"- API key configured: {bool(report.get('apiKeyConfigured'))}",
+              ]
+              for error in report.get('errors', []):
+                  fields = ('source', 'error', 'reason', 'httpStatus', 'contentType', 'attempts')
+                  safe = {k: error[k] for k in fields if k in error}
+                  lines.append('- Source error: ' + json.dumps(safe, ensure_ascii=False))
+              if report.get('errors'):
+                  lines += ['', 'Existing papers were retained. Check source errors separately from the Build and Deploy steps.']
+              else:
+                  lines += ['', 'Paper sources synchronized successfully.']
+          else:
+              lines.append('The sync report was not generated; inspect earlier steps.')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('\n'.join(lines) + '\n')
+          PY
+
+      - name: Report paper source errors
         if: steps.sync.outcome == 'failure'
         run: |
-          echo "Some content sources failed. Existing entries were retained; inspect content-sync-report."
+          echo "::error::Paper source synchronization failed after retries. Existing papers were retained; see the workflow summary and content-sync-report."
           exit 1

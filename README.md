@@ -64,7 +64,9 @@ npm run build
 
 学院新闻抓取代码暂保留，但默认关闭。如以后明确需要，命令行须显式添加 `--include-news`；启用图片识别还需安装 `scripts/requirements-news.txt` 并添加 `--news-ocr`。这些选项不会自动恢复网站的新闻展示。
 
-本地报告默认在 `.backups/sync-report.json`。如 OpenAlex 要求认证或额度不足，在仓库 **Settings → Secrets and variables → Actions** 添加 `OPENALEX_API_KEY`；不要将密钥写进源码。可用环境变量 `HTTPS_PROXY` 设置本地代理。
+本地报告默认在 `.backups/sync-report.json`。如 OpenAlex 要求认证或额度不足，在仓库 **Settings → Secrets and variables → Actions** 添加 `OPENALEX_API_KEY`；不要将密钥写进源码。论文抓取与元数据核对均显式直连，不读取系统或环境代理，重定向也使用同一直连客户端。
+
+抓取会重试临时网页响应、截断 JSON、连接故障和可重试 HTTP 错误，最多4次；短时限流遵守 `Retry-After`，长时限流停止请求并保留旧数据。重试后仍异常会记录响应类型、HTTP状态和尝试次数，不记录密钥、完整请求网址或响应正文。无密钥时使用普通页码分页，有密钥时使用游标分页；分页未完整取回时不接受不完整结果。GitHub Actions 摘要单独列出论文同步状态，来源持续失败仍会提醒，避免把抓取失败误读为网站丢失。
 
 每天抓取论文、源数据提交、构建和部署在同一流程内完成，因为使用 `GITHUB_TOKEN` 的自动提交不会再次触发 push 工作流。只在内容改变时提交，不会生成空提交。
 

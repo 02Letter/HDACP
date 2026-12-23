@@ -11,8 +11,9 @@ from pathlib import Path
 import re
 import time
 from urllib.parse import quote, urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
 from datetime import date
+from http_requests import direct_open
 from publication_metadata import normalize, metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,7 +37,7 @@ def get(url):
         return json.loads(path.read_text(encoding='utf-8'))
     for attempt in range(3):
         try:
-            with urlopen(Request(url, headers={'User-Agent': 'HDACP-metadata-review/1.0 (https://github.com/02Letter/HDACP)',
+            with direct_open(Request(url, headers={'User-Agent': 'HDACP-metadata-review/1.0 (https://github.com/02Letter/HDACP)',
                                               'Accept': 'application/json'}), timeout=35) as response:
                 value = json.load(response)['message']
             path.write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')

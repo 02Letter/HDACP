@@ -171,7 +171,8 @@ class SyncTests(unittest.TestCase):
         def getter(url, **kwargs):
             cursors.append(parse_qs(urlparse(url).query)['cursor'][0])
             return next(pages)
-        self.assertEqual([r['id'] for r in fetch_works('author.id:A1', getter)], ['W1', 'W2'])
+        with patch.dict('os.environ', {'OPENALEX_API_KEY': 'test-key'}):
+            self.assertEqual([r['id'] for r in fetch_works('author.id:A1', getter)], ['W1', 'W2'])
         self.assertEqual(cursors, ['*', 'second'])
 
     def test_empty_source_retains_existing_and_manual_dedup_across_years(self):
